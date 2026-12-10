@@ -68,12 +68,10 @@ function goBack() {
   }
 }
 
+
 async function startScan() {
   const msg = document.getElementById('message');
-  if (!returnUrl) {
-    msg.textContent = '缺少返回網址，請從盤點系統重新進入。';
-    return;
-  }
+
   if (!window.Html5Qrcode) {
     msg.textContent = '掃描元件載入失敗，請確認網路。';
     return;
@@ -90,19 +88,30 @@ async function startScan() {
       async (decodedText) => {
         if (finished) return;
         finished = true;
-        msg.textContent = '掃描成功，正在返回盤點系統…';
+
+        msg.textContent = '掃描成功：' + decodedText;
 
         try {
           await scanner.stop();
         } catch (e) {}
 
-        const target = new URL(returnUrl);
-        target.searchParams.set('qr', decodedText);
-        location.href = target.toString();
+        if (returnUrl) {
+          const target = new URL(returnUrl);
+
+          if (target.protocol !== 'https:') {
+            msg.textContent = '返回網址不安全，已停止自動跳轉。';
+            return;
+          }
+
+          target.searchParams.set('qr', decodedText);
+          location.href = target.toString();
+        }
       },
       () => {}
     );
+
     msg.textContent = '相機已啟動，請對準 QR Code。';
+
   } catch (e) {
     msg.textContent = '相機啟動失敗：' + e;
   }
