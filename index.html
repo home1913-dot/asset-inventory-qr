@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>固定資產 QR Code 掃描</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f3f5f8;
+      padding: 20px;
+      text-align: center;
+      color: #17365d;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 14px;
+      max-width: 480px;
+      margin: auto;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #1f5d99;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+    }
+    #reader {
+      width: 100%;
+      margin-top: 20px;
+    }
+    #message {
+      margin-top: 16px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>固定資產 QR Code 掃描</h2>
+    <p>請允許使用相機，並對準資產 QR Code。</p>
+    <div id="reader"></div>
+    <div id="message">等待開始掃描</div>
+    <button id="startButton" onclick="startScan()">開始掃描</button>
+    <button onclick="goBack()">返回盤點系統</button>
+  </div>
+
+<script>
+let scanner = null;
+let finished = false;
+
+const params = new URLSearchParams(location.search);
+const returnUrl = params.get('return');
+
+function goBack() {
+  if (returnUrl) {
+    location.href = returnUrl;
+  } else {
+    document.getElementById('message').textContent =
+      '沒有收到盤點系統返回網址，請從盤點系統重新進入。';
+  }
+}
+
+async function startScan() {
+  const msg = document.getElementById('message');
+  if (!returnUrl) {
+    msg.textContent = '缺少返回網址，請從盤點系統重新進入。';
+    return;
+  }
+  if (!window.Html5Qrcode) {
+    msg.textContent = '掃描元件載入失敗，請確認網路。';
+    return;
+  }
+
+  finished = false;
+  scanner = new Html5Qrcode('reader');
+  msg.textContent = '正在啟動相機…';
+
+  try {
+    await scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 240, height: 240 } },
+      async (decodedText) => {
+        if (finished) return;
+        finished = true;
+        msg.textContent = '掃描成功，正在返回盤點系統…';
+
+        try {
+          await scanner.stop();
+        } catch (e) {}
+
+        const target = new URL(returnUrl);
+        target.searchParams.set('qr', decodedText);
+        location.href = target.toString();
+      },
+      () => {}
+    );
+    msg.textContent = '相機已啟動，請對準 QR Code。';
+  } catch (e) {
+    msg.textContent = '相機啟動失敗：' + e;
+  }
+}
+</script>
+</body>
+</html>
