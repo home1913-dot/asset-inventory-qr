@@ -94,7 +94,7 @@ async function startScan() {
   try {
     await scanner.start(
       { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 240, height: 240 } },
+      { fps: 15, qrbox: { width: 240, height: 240 } },
       async (decodedText) => {
         if (finished) return;
         finished = true;
