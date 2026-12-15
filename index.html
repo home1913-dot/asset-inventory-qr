@@ -7,50 +7,34 @@
   <title>固定資產 QR Code 掃描</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    body {
-      font-family: sans-serif;
-      background: #f3f5f8;
-      padding: 20px;
-      text-align: center;
-      color: #17365d;
-    }
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 14px;
-      max-width: 480px;
-      margin: auto;
-    }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 10px;
-      background: #1f5d99;
-      color: white;
-      font-size: 17px;
-      font-weight: bold;
-    }
-    #reader {
-      width: 100%;
-      margin-top: 20px;
-    }
-    #message {
-      margin-top: 16px;
-      overflow-wrap: anywhere;
-    }
-  </style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:#f1eee7;background:#171a19;--amber:#d9a34f;--amber-light:#efc27d;--line:rgba(239,232,214,.16);--muted:#c0beb6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f1eee7;background:radial-gradient(ellipse at 86% 12%,rgba(133,111,72,.18),transparent 36%),radial-gradient(ellipse at 10% 66%,rgba(91,111,105,.2),transparent 40%),linear-gradient(145deg,#171b1a 0%,#252b29 52%,#171a19 100%);background-attachment:fixed}
+.site-header{display:flex;align-items:center;gap:11px;background:linear-gradient(100deg,rgba(24,29,28,.92),rgba(37,42,39,.72));color:#f7f3eb;padding:15px max(16px,calc((100vw - 760px)/2 + 16px));padding-top:calc(15px + env(safe-area-inset-top));border-bottom:2px solid rgba(217,163,79,.78);font-size:18px;font-weight:700;letter-spacing:.02em}
+.brand-icon{width:29px;height:29px;flex:0 0 29px;color:#e3b66d;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:760px;margin:auto;padding:14px 14px calc(32px + env(safe-area-inset-bottom))}.card{background:rgba(225,226,215,.085);-webkit-backdrop-filter:blur(18px) saturate(110%);backdrop-filter:blur(18px) saturate(110%);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 14px 34px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)}
+.section-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}h1{font-size:18px;margin:0;color:#f3f0e8;letter-spacing:.02em}.ui-icon{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.back-icon{width:38px;height:38px;flex:0 0 38px;border-radius:11px;padding:8px;background:rgba(228,229,220,.08);border:1px solid rgba(239,232,214,.15);color:#f1eee7;display:grid;place-items:center}
+.muted{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 14px}.reader-frame{position:relative;overflow:hidden;border-radius:14px;border:1px solid rgba(239,232,214,.22);background:rgba(18,21,20,.35);min-height:250px}
+.reader-frame:after{content:"";position:absolute;inset:12% 12%;border-radius:12px;background:linear-gradient(var(--amber),var(--amber)) top left/40px 3px no-repeat,linear-gradient(var(--amber),var(--amber)) top left/3px 40px no-repeat,linear-gradient(var(--amber),var(--amber)) top right/40px 3px no-repeat,linear-gradient(var(--amber),var(--amber)) top right/3px 40px no-repeat,linear-gradient(var(--amber),var(--amber)) bottom left/40px 3px no-repeat,linear-gradient(var(--amber),var(--amber)) bottom left/3px 40px no-repeat,linear-gradient(var(--amber),var(--amber)) bottom right/40px 3px no-repeat,linear-gradient(var(--amber),var(--amber)) bottom right/3px 40px no-repeat;pointer-events:none}
+#reader{width:100%;margin:0;min-height:250px}#reader video{width:100%!important;min-height:250px;object-fit:cover}#reader img{max-width:100%}#reader__scan_region{min-height:250px}
+#message{margin-top:13px;padding:12px 13px;border-radius:11px;background:rgba(217,163,79,.11);border:1px solid rgba(217,163,79,.2);color:#f0d7a9;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+button{width:100%;min-height:48px;padding:12px 14px;margin-top:10px;border:0;border-radius:11px;background:linear-gradient(115deg,#e5b56b,#cf9148);color:#27251f;font:inherit;font-size:15px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+button.secondary{background:rgba(228,229,220,.1);color:#f0ede5;border:1px solid rgba(239,232,214,.19);box-shadow:none}button:disabled{opacity:.55}
+@media(min-width:650px){main{padding-top:22px}.card{padding:20px}.section-heading{margin-bottom:11px}}
+</style>
 </head>
 <body>
+<header class="site-header"><svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26V10l10-5 10 5v16M4 26h24M11 13h2m6 0h2M11 18h2m6 0h2M11 23h2m6 0h2"/></svg><span>固定資產手機盤點系統</span></header>
+<main>
   <div class="card">
-    <h2>固定資產 QR Code 掃描</h2>
-    <p>正在開啟相機；首次使用時請允許相機權限。</p>
-    <div id="reader"></div>
-    <div id="message">正在準備相機…</div>
+    <div class="section-heading"><button class="back-icon" type="button" onclick="goBack()" aria-label="返回盤點系統"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg></button><h1>掃描 QR Code 盤點</h1></div>
+    <p class="muted">正在開啟相機；首次使用時請允許相機權限。對準資產標籤即可自動帶入資料。</p>
+    <div class="reader-frame"><div id="reader"></div></div>
+    <div id="message" role="status" aria-live="polite">正在準備相機…</div>
     <button id="startButton" onclick="startScan()" hidden>重新啟動相機</button>
-    <button onclick="goBack()">返回盤點系統</button>
+    <button class="secondary" onclick="goBack()">返回盤點系統</button>
   </div>
+</main>
 
 <script>
 let scanner = null;
